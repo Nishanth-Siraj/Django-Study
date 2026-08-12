@@ -21,7 +21,6 @@ for book in books:
              print(f"{genre.name}")
 
 # Prefetch
-
 from django.db.models import Q,Prefetch
 from app.models import *
 genres = Genre.objects.prefetch_related(Prefetch("books",queryset=Book.objects.filter(Q(title__icontains="his")|Q(title__icontains="her")),to_attr="genre_data"))
@@ -29,3 +28,12 @@ genres = Genre.objects.prefetch_related(Prefetch("books",queryset=Book.objects.f
 for genre in genres:
      for data in genre.genre_data:
              print(data.title)
+
+# annotate
+from django.db.models import Count
+from app.models import Genre, Book
+genres = Genre.objects.annotate(book_count=Count('books'))
+for genre in genres:
+    if genre.book_count > 3:
+            print(genre.book_count)
+
